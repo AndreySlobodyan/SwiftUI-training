@@ -27,7 +27,7 @@ struct MomentEntryView: View {
                     VStack(alignment: .leading, spacing: 4){                        Text(name)
                             .font(.headline)
                             .foregroundStyle(.white)
-                        Text("IOS developer")
+                        Text("IOS developer (Junior) ")
                             .font(.caption)
                             .foregroundStyle(.white.opacity(0.7))
                     }
