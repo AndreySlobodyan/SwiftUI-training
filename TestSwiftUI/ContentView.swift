@@ -11,6 +11,7 @@ struct MomentEntryView: View {
     @State private var shareTaps: Int = 0
     @State private var isLiked: Bool = false
     @State private var name = "Andrey"
+    @State private var isPrivate: Bool = false
     
     var body: some View {
         ZStack {
@@ -50,7 +51,15 @@ struct MomentEntryView: View {
                     .clipShape(RoundedRectangle(cornerRadius: 8))
                     .foregroundStyle(.white)
                 
-                Text("Здесь могло бы быть описание профиля или последнее сообщение.")
+                Toggle("Приватный профиль", isOn: $isPrivate)
+                    .tint(.purple)
+                    .foregroundStyle(.white)
+                    
+                Text(isPrivate
+                     ? "🔒 Этот профиль приватный — доступ ограничен."
+                     : "Здесь могло бы быть описание профиля или последнее сообщение.")
+                .animation(.spring, value: isPrivate)
+                
                     .font(.body)
                     .foregroundStyle(.white)
                     .multilineTextAlignment(.leading)
