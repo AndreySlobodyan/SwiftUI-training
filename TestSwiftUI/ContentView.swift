@@ -5,7 +5,15 @@
 //  Created by Andrey on 29.03.2026.
 //
 import SwiftUI
-//Color(.black)
+
+struct Fruit: Identifiable {
+    let id = UUID()
+    let emoji: String
+    let name: String
+    let color: Color
+}
+
+
 struct MomentEntryView: View {
     @State private var editTaps: Int = 0
     @State private var shareTaps: Int = 0
@@ -19,9 +27,6 @@ struct MomentEntryView: View {
                 .ignoresSafeArea()
             VStack(spacing: 20){
                 HStack(spacing:12){
-//                    Circle()
-//                        .fill(.white)
-//                        .frame(width: 60, height: 60)
                     Image(systemName: "person.circle.fill")
                         .font(.system(size: 60))
                         .foregroundStyle(.white)
@@ -103,13 +108,65 @@ struct NotificationBadgeView: View {
                     .foregroundStyle(.white)
             }
         }
-//        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
-//        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-//        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        // и т д - где угодно на экране
     }
 }
 
+struct FruitListView: View {
+    @State private var selectedFruitId: UUID? = nil
+    @State private var fruits: [Fruit] = [
+        Fruit(emoji: "🍎", name: "Apple", color: .red),
+        Fruit(emoji: "🍌", name: "Banana", color: .yellow),
+        Fruit(emoji: "🍇", name: "Grapes", color: .purple),
+        Fruit(emoji: "🍓", name: "Strawberry", color: .pink),
+        Fruit(emoji: "🥝", name: "Kiwi", color: .green)
+    ]
+    var body: some View {
+        
+        List {
+            ForEach(fruits){fruit in
+                HStack {
+                    Text(fruit.emoji)
+                        .font(.title)
+                    Text(fruit.name)
+                        .foregroundStyle(fruit.color)
+                        .bold()
+                }
+                .padding(.vertical, 4)
+                .background(selectedFruitId == fruit.id ? Color.yellow.opacity(0.3) : Color.clear)
+                .animation(.easeInOut(duration: 0.2), value: selectedFruitId)
+                .contentShape(Rectangle())
+                .onTapGesture {
+                    selectedFruitId = fruit.id
+                    print("Тапнули по \(fruit.name)")
+                }
+                .swipeActions(edge: .trailing) {
+                    Button(role: .destructive) {
+                        fruits.removeAll { $0.id == fruit.id }
+                    } label: {
+                        Label("Удалить", systemImage: "trash")
+                    }
+                    Button {
+                        print("Лайк для \(fruit.name)")
+                    } label: {
+                        Label("Лайк", systemImage: "heart")
+                    }
+                    .tint(.pink)
+                }
+                .swipeActions(edge: .leading) {
+                    Button {
+                        print("Архив для \(fruit.name)")
+                    } label: {
+                        Label("Архив", systemImage: "archivebox")
+                    }
+                    .tint(.orange)
+                }
+            }
+        }
+        .listStyle(.inset)
+    }
+}
+
+
 #Preview {
-    MomentEntryView()
+    FruitListView()
 }
