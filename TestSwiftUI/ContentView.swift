@@ -30,7 +30,8 @@ struct MomentEntryView: View {
                     Image(systemName: "person.circle.fill")
                         .font(.system(size: 60))
                         .foregroundStyle(.white)
-                    VStack(alignment: .leading, spacing: 4){                        Text(name)
+                    VStack(alignment: .leading, spacing: 4){                       
+                        Text(name)
                             .font(.headline)
                             .foregroundStyle(.white)
                         Text("IOS developer (Junior) ")
