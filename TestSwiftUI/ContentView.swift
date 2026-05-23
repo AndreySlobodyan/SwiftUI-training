@@ -59,16 +59,16 @@ struct MomentEntryView: View {
                 Toggle("Приватный профиль", isOn: $isPrivate)
                     .tint(.purple)
                     .foregroundStyle(.white)
-                    
+                
                 Text(isPrivate
                      ? "🔒 Этот профиль приватный — доступ ограничен."
                      : "Здесь могло бы быть описание профиля или последнее сообщение.")
                 .animation(.spring, value: isPrivate)
                 
-                    .font(.body)
-                    .foregroundStyle(.white)
-                    .multilineTextAlignment(.leading)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                .font(.body)
+                .foregroundStyle(.white)
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
                 HStack {
                     Button {
                         editTaps += 1
@@ -113,6 +113,7 @@ struct NotificationBadgeView: View {
 
 struct FruitListView: View {
     @State private var selectedFruitId: UUID? = nil
+    @State private var searchText: String = ""
     @State private var fruits: [Fruit] = [
         Fruit(emoji: "🍎", name: "Apple", color: .red),
         Fruit(emoji: "🍌", name: "Banana", color: .yellow),
@@ -120,49 +121,65 @@ struct FruitListView: View {
         Fruit(emoji: "🍓", name: "Strawberry", color: .pink),
         Fruit(emoji: "🥝", name: "Kiwi", color: .green)
     ]
-    var body: some View {
-        
-        List {
-            ForEach(fruits){fruit in
-                HStack {
-                    Text(fruit.emoji)
-                        .font(.title)
-                    Text(fruit.name)
-                        .foregroundStyle(fruit.color)
-                        .bold()
-                }
-                .padding(.vertical, 4)
-                .background(selectedFruitId == fruit.id ? Color.yellow.opacity(0.3) : Color.clear)
-                .animation(.easeInOut(duration: 0.2), value: selectedFruitId)
-                .contentShape(Rectangle())
-                .onTapGesture {
-                    selectedFruitId = fruit.id
-                    print("Тапнули по \(fruit.name)")
-                }
-                .swipeActions(edge: .trailing) {
-                    Button(role: .destructive) {
-                        fruits.removeAll { $0.id == fruit.id }
-                    } label: {
-                        Label("Удалить", systemImage: "trash")
-                    }
-                    Button {
-                        print("Лайк для \(fruit.name)")
-                    } label: {
-                        Label("Лайк", systemImage: "heart")
-                    }
-                    .tint(.pink)
-                }
-                .swipeActions(edge: .leading) {
-                    Button {
-                        print("Архив для \(fruit.name)")
-                    } label: {
-                        Label("Архив", systemImage: "archivebox")
-                    }
-                    .tint(.orange)
-                }
+    var filteredFruits: [Fruit] {
+        if searchText.isEmpty {
+            return fruits
+        } else {
+            return fruits.filter { fruit in
+                fruit.name.localizedCaseInsensitiveContains(searchText)
             }
         }
-        .listStyle(.inset)
+    }
+    var body: some View {
+        NavigationStack{
+            List {
+                ForEach(filteredFruits){fruit in
+                    HStack {
+                        Text(fruit.emoji)
+                            .font(.title)
+                        Text(fruit.name)
+                            .foregroundStyle(fruit.color)
+                            .bold()
+                    }
+                    .padding(.vertical, 4)
+                    .background(selectedFruitId == fruit.id ? Color.yellow.opacity(0.3) : Color.clear)
+                    .animation(.easeInOut(duration: 0.2), value: selectedFruitId)
+                    .contentShape(Rectangle())
+                    .onTapGesture {
+                        selectedFruitId = fruit.id
+                        print("Тапнули по \(fruit.name)")
+                    }
+                    .swipeActions(edge: .trailing) {
+                        Button(role: .destructive) {
+                            fruits.removeAll { $0.id == fruit.id }
+                        } label: {
+                            Label("Удалить", systemImage: "trash")
+                        }
+                        Button {
+                            print("Лайк для \(fruit.name)")
+                        } label: {
+                            Label("Лайк", systemImage: "heart")
+                        }
+                        .tint(.pink)
+                    }
+                    .swipeActions(edge: .leading) {
+                        Button {
+                            print("Архив для \(fruit.name)")
+                        } label: {
+                            Label("Архив", systemImage: "archivebox")
+                        }
+                        .tint(.orange)
+                    }
+                }
+            }
+            .refreshable(action: {
+                try? await Task.sleep(for: .seconds(1.5))
+                fruits.shuffle()
+            })
+            .listStyle(.inset)
+            .searchable(text: $searchText, prompt: "Поиск фрукта")
+            .navigationTitle("Фрукты")
+        }
     }
 }
 
