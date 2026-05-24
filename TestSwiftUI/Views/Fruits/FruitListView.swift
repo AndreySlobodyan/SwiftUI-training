@@ -6,7 +6,6 @@
 import SwiftUI
 
 struct FruitListView: View {
-    @State private var selectedFruitId: UUID? = nil
     @State private var searchText: String = ""
     @State private var fruits: [Fruit] = [
         Fruit(emoji: "🍎", name: "Apple", color: .red),
@@ -30,20 +29,17 @@ struct FruitListView: View {
         NavigationStack {
             List {
                 ForEach(filteredFruits) { fruit in
-                    HStack {
-                        Text(fruit.emoji)
-                            .font(.title)
-                        Text(fruit.name)
-                            .foregroundStyle(fruit.color)
-                            .bold()
-                    }
-                    .padding(.vertical, 4)
-                    .background(selectedFruitId == fruit.id ? Color.yellow.opacity(0.3) : Color.clear)
-                    .animation(.easeInOut(duration: 0.2), value: selectedFruitId)
-                    .contentShape(Rectangle())
-                    .onTapGesture {
-                        selectedFruitId = fruit.id
-                        print("Тапнули по \(fruit.name)")
+                    NavigationLink {
+                        FruitDetailView(fruit: fruit)
+                    } label: {
+                        HStack {
+                            Text(fruit.emoji)
+                                .font(.title)
+                            Text(fruit.name)
+                                .foregroundStyle(fruit.color)
+                                .bold()
+                        }
+                        .padding(.vertical, 4)
                     }
                     .swipeActions(edge: .trailing) {
                         Button(role: .destructive) {

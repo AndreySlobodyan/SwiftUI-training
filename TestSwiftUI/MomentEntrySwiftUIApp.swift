@@ -12,7 +12,7 @@ struct TestSwiftUIApp: App {
     
     var body: some Scene {
         WindowGroup {
-            FruitListView()
+            FruitListView() 
         }
     }
 }
